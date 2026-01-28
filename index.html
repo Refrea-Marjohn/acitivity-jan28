@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gold & Silver Calculator</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fb;
+        color: #0f172a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px 12px 40px;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .topbar {
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 18px;
+        color: #b45309;
+      }
+      .logo span {
+        color: #0f172a;
+        font-weight: 700;
+      }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logout-btn {
+        width: auto;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        box-shadow: none;
+        border: 1px solid #fde68a;
+      }
+      header {
+        margin-bottom: 20px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.3px;
+      }
+      .subhead {
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 12px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+        border: 1px solid #e2e8f0;
+      }
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      .grid-2 {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #1e293b;
+        font-size: 13px;
+      }
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 9px 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5f5;
+        font-size: 13px;
+        background: #fff;
+      }
+      input:focus,
+      select:focus {
+        outline: 2px solid rgba(59, 130, 246, 0.35);
+        border-color: #60a5fa;
+      }
+      button {
+        background: linear-gradient(135deg, #111827, #1e293b);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
+      }
+      button:active {
+        transform: translateY(0);
+      }
+      button:hover {
+        transform: translateY(-1px);
+      }
+      button.secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+        box-shadow: none;
+      }
+      button.secondary:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 12px;
+      }
+      .error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .summary {
+        background: #fff;
+        padding: 14px;
+        border-radius: 12px;
+        display: grid;
+        gap: 10px;
+        border: 1px solid #e2e8f0;
+      }
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 13px;
+      }
+      .summary-row span:last-child {
+        font-weight: 700;
+      }
+      .summary-total {
+        margin-top: 6px;
+        padding-top: 10px;
+        border-top: 1px dashed #e2e8f0;
+        font-size: 16px;
+        color: #b45309;
+      }
+      .summary-total span:last-child {
+        color: #b45309;
+      }
+      .auth-toggle {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .auth-toggle .tab {
+        flex: 1;
+        background: #e2e8f0;
+        color: #1e293b;
+        box-shadow: none;
+        border: 1px solid transparent;
+      }
+      .auth-toggle .tab.active {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+      .badge {
+        background: #e2e8f0;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: #fef9c3;
+        color: #a16207;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(240px, 320px) 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .result-card {
+        border: 1px solid #f5d28f;
+        box-shadow: inset 0 0 0 1px #fef3c7;
+      }
+      .result-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #b45309;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="container app-shell">
+      <header>
+        <div class="topbar">
+          <div>
+            <div class="logo">Gold <span>Calculator</span></div>
+            <div class="subhead">Accurate breakdown for gold & silver</div>
+          </div>
+          <div class="topbar-actions" v-if="isAuthenticated">
+            <div class="badge">{{ currentUser.name }}</div>
+            <button class="logout-btn" @click="handleLogout">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <auth-panel
+        v-if="!isAuthenticated"
+        :users="users"
+        @register="handleRegister"
+        @login="handleLogin"
+      ></auth-panel>
+
+      <calculator-panel
+        v-else
+        @logout="handleLogout"
+      ></calculator-panel>
+    </div>
+
+    <script>
+      const { createApp, computed, reactive, ref } = Vue;
+
+      const AuthPanel = {
+        props: ["users"],
+        emits: ["register", "login"],
+        setup(props, { emit }) {
+          const mode = ref("login");
+          const registerForm = reactive({
+            name: "",
+            email: "",
+            password: "",
+          });
+          const loginForm = reactive({
+            email: "",
+            password: "",
+          });
+          const errors = reactive({
+            register: {},
+            login: {},
+          });
+
+          const setMode = (value) => {
+            mode.value = value;
+            errors.register = {};
+            errors.login = {};
+          };
+
+          const validateEmail = (value) => /\S+@\S+\.\S+/.test(value);
+
+          const validateRegister = () => {
+            errors.register = {};
+            if (!registerForm.name.trim()) {
+              errors.register.name = "Name is required.";
+            }
+            if (!registerForm.email.trim()) {
+              errors.register.email = "Email is required.";
+            } else if (!validateEmail(registerForm.email)) {
+              errors.register.email = "Enter a valid email.";
+            }
+            if (!registerForm.password.trim()) {
+              errors.register.password = "Password is required.";
+            } else if (registerForm.password.length < 6) {
+              errors.register.password = "Use at least 6 characters.";
+            }
+            return Object.keys(errors.register).length === 0;
+          };
+
+          const validateLogin = () => {
+            errors.login = {};
+            if (!loginForm.email.trim()) {
+              errors.login.email = "Email is required.";
+            }
+            if (!loginForm.password.trim()) {
+              errors.login.password = "Password is required.";
+            }
+            return Object.keys(errors.login).length === 0;
+          };
+
+          const onRegister = () => {
+            if (!validateRegister()) return;
+            emit("register", { ...registerForm });
+            registerForm.name = "";
+            registerForm.email = "";
+            registerForm.password = "";
+            mode.value = "login";
+          };
+
+          const onLogin = () => {
+            if (!validateLogin()) return;
+            emit("login", { ...loginForm, errors });
+          };
+
+          return {
+            mode,
+            registerForm,
+            loginForm,
+            errors,
+            setMode,
+            onRegister,
+            onLogin,
+          };
+        },
+        template: `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">{{ mode === 'register' ? 'Create Account' : 'Welcome Back' }}</h2>
+              <span class="pill">Secure Access</span>
+            </div>
+            <div class="auth-toggle">
+              <button class="tab" :class="{ active: mode==='login' }" @click="setMode('login')">Login</button>
+              <button class="tab" :class="{ active: mode==='register' }" @click="setMode('register')">Register</button>
+            </div>
+
+            <div v-if="mode === 'register'" class="grid">
+              <div class="pill">Create your account to continue</div>
+              <div>
+                <label>Name</label>
+                <input v-model="registerForm.name" type="text" placeholder="Enter your name" />
+                <div class="error" v-if="errors.register.name">{{ errors.register.name }}</div>
+              </div>
+              <div>
+                <label>Email</label>
+                <input v-model="registerForm.email" type="email" placeholder="name@example.com" />
+                <div class="error" v-if="errors.register.email">{{ errors.register.email }}</div>
+              </div>
+              <div>
+                <label>Password</label>
+                <input v-model="registerForm.password" type="password" placeholder="Minimum 6 characters" />
+                <div class="error" v-if="errors.register.password">{{ errors.register.password }}</div>
+              </div>
+              <button @click="onRegister">Create Account</button>
+            </div>
+
+            <div v-else class="grid">
+              <div class="pill">Welcome back! Sign in below</div>
+              <div>
+                <label>Email</label>
+                <input v-model="loginForm.email" type="email" placeholder="name@example.com" />
+                <div class="error" v-if="errors.login.email">{{ errors.login.email }}</div>
+              </div>
+              <div>
+                <label>Password</label>
+                <input v-model="loginForm.password" type="password" placeholder="Your password" />
+                <div class="error" v-if="errors.login.password">{{ errors.login.password }}</div>
+              </div>
+              <button @click="onLogin">Login</button>
+              <p class="muted">Use the register tab if you have no account.</p>
+            </div>
+          </div>
+        `,
+      };
+
+      const CalculatorPanel = {
+        emits: ["logout"],
+        setup(_, { emit }) {
+          const form = reactive({
+            metal: "gold",
+            grams: "",
+            rate: "",
+            purity: "",
+            makingCharge: "",
+          });
+          const errors = reactive({});
+
+          const purityOptions = computed(() => {
+            return form.metal === "gold"
+              ? ["18K", "22K", "24K"]
+              : ["70%", "80%", "92.5%", "99.9%"];
+          });
+
+          const numericValue = (value) => Number.parseFloat(value || 0);
+
+          const basePrice = computed(() => numericValue(form.grams) * numericValue(form.rate));
+          const makingCharge = computed(() => numericValue(form.makingCharge));
+          const subtotal = computed(() => basePrice.value + makingCharge.value);
+          const tax = computed(() => subtotal.value * 0.12);
+          const total = computed(() => subtotal.value + tax.value);
+
+          const validate = () => {
+            errors.grams = form.grams ? "" : "Weight is required.";
+            errors.rate = form.rate ? "" : "Rate per gram is required.";
+            errors.purity = form.purity ? "" : "Purity is required.";
+            errors.makingCharge = form.makingCharge ? "" : "Making charge is required.";
+            return !errors.grams && !errors.rate && !errors.purity && !errors.makingCharge;
+          };
+
+          const formatCurrency = (value) =>
+            Number.isFinite(value)
+              ? value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              : "0.00";
+
+          const showSummary = computed(() => validate());
+
+          const logout = () => emit("logout");
+
+          return {
+            form,
+            errors,
+            purityOptions,
+            basePrice,
+            makingCharge,
+            subtotal,
+            tax,
+            total,
+            formatCurrency,
+            showSummary,
+            logout,
+          };
+        },
+        template: `
+          <div class="card grid">
+            <div class="card-header">
+              <h2 class="card-title">Price Calculator</h2>
+              <span class="pill">12% Tax Applied</span>
+            </div>
+            <div class="split">
+              <div class="grid">
+                <div class="section-title">Metal details</div>
+                <div>
+                  <label>Metal</label>
+                  <select v-model="form.metal">
+                    <option value="gold">Gold</option>
+                    <option value="silver">Silver</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Purity</label>
+                  <select v-model="form.purity">
+                    <option value="" disabled>Select purity</option>
+                    <option v-for="option in purityOptions" :key="option" :value="option">{{ option }}</option>
+                  </select>
+                  <div class="error" v-if="errors.purity">{{ errors.purity }}</div>
+                </div>
+                <div>
+                  <label>Weight (grams)</label>
+                  <input v-model="form.grams" type="number" min="0" step="0.01" placeholder="e.g., 5" />
+                  <div class="error" v-if="errors.grams">{{ errors.grams }}</div>
+                </div>
+                <div>
+                  <label>Rate per gram</label>
+                  <input v-model="form.rate" type="number" min="0" step="0.01" placeholder="e.g., 3800" />
+                  <div class="error" v-if="errors.rate">{{ errors.rate }}</div>
+                </div>
+                <div>
+                  <label>Making charge</label>
+                  <input v-model="form.makingCharge" type="number" min="0" step="0.01" placeholder="e.g., 150" />
+                  <div class="error" v-if="errors.makingCharge">{{ errors.makingCharge }}</div>
+                </div>
+              </div>
+              <div class="grid">
+                <div class="section-title">Results</div>
+                <div class="summary result-card" v-if="showSummary">
+                  <div class="result-title">Breakdown</div>
+                  <div class="summary-row">
+                    <span>Base price</span>
+                    <span>{{ formatCurrency(basePrice) }}</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Making charge</span>
+                    <span>{{ formatCurrency(makingCharge) }}</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>{{ formatCurrency(subtotal) }}</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>12% tax</span>
+                    <span>{{ formatCurrency(tax) }}</span>
+                  </div>
+                  <div class="summary-row summary-total">
+                    <span>Total {{ form.metal }}</span>
+                    <span>{{ formatCurrency(total) }}</span>
+                  </div>
+                </div>
+                <p class="muted" v-else>Enter all values to see the breakdown.</p>
+              </div>
+            </div>
+          </div>
+        `,
+      };
+
+      createApp({
+        components: { AuthPanel, CalculatorPanel },
+        setup() {
+          const users = ref(JSON.parse(localStorage.getItem("users") || "[]"));
+          const currentUser = ref(JSON.parse(localStorage.getItem("currentUser") || "null"));
+
+          const isAuthenticated = computed(() => !!currentUser.value);
+
+          const persistUsers = () => {
+            localStorage.setItem("users", JSON.stringify(users.value));
+          };
+
+          const normalizeEmail = (value) => value.trim().toLowerCase();
+
+          const handleRegister = (payload) => {
+            const cleaned = {
+              name: payload.name.trim(),
+              email: normalizeEmail(payload.email),
+              password: payload.password.trim(),
+            };
+            const exists = users.value.some((user) => normalizeEmail(user.email) === cleaned.email);
+            if (exists) {
+              alert("Email is already registered.");
+              return;
+            }
+            users.value.push(cleaned);
+            persistUsers();
+            alert("Registration successful. You can now log in.");
+          };
+
+          const handleLogin = (payload) => {
+            const email = normalizeEmail(payload.email);
+            const password = payload.password.trim();
+            const user = users.value.find(
+              (item) => normalizeEmail(item.email) === email && item.password === password
+            );
+            if (!user) {
+              alert("Invalid credentials.");
+              return;
+            }
+            currentUser.value = user;
+            localStorage.setItem("currentUser", JSON.stringify(user));
+          };
+
+          const handleLogout = () => {
+            currentUser.value = null;
+            localStorage.removeItem("currentUser");
+          };
+
+          return {
+            users,
+            currentUser,
+            isAuthenticated,
+            handleRegister,
+            handleLogin,
+            handleLogout,
+          };
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
